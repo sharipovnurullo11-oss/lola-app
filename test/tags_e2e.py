@@ -92,6 +92,8 @@ try:
             pg.click('#back'); pg.wait_for_timeout(300)
             pg.locator('[data-tf="oplatil"]').click(); pg.wait_for_timeout(300)
             check(pg.locator('.row').count() == 1 and 'Бахтиёр' in pg.locator('.row').first.inner_text(), lang + ': фильтр «Оплатили» оставляет только оплативших')
+            check(pg.locator('.tfsum').count() == 1 and pg.locator('.tfsum [data-tfc="whatsapp"] b').inner_text() == '1' and pg.locator('.tfsum [data-tfc="instagram"]').count() == 0, lang + ': под фильтром видно, сколько клиентов по каналам (WhatsApp 1, Instagram нет)')
+            check(pg.locator('.tfbar [data-tf]').count() == 1 + 8 + 4 and pg.locator('.tfbar [data-tf="interes"] b').inner_text() == '0', lang + ': в фильтре все 8 статусов и 4 метки, с числом клиентов (у «Интересуется» 0)')
             pg.locator('[data-tf=""]').click(); pg.wait_for_timeout(300)
             check(pg.locator('.row').count() == 2, lang + ': «Все» возвращает весь список')
             pg.locator('.row').first.click(); pg.wait_for_timeout(300)
