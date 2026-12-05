@@ -320,7 +320,7 @@ input[type=file]{width:100%;border:1px solid var(--line);border-radius:12px;padd
 #tg-box{display:flex;flex-direction:column;gap:8px;padding-top:8px}#tg-box[hidden]{display:none}.tgchips{display:flex;flex-wrap:wrap;gap:6px}.tgchips button{height:32px;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-size:13px;padding:0 11px;cursor:pointer}.tgchips button[aria-pressed="true"]{background:var(--navy2);border-color:var(--navy2);color:#fff;font-weight:700}
 .tgcons{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600}.tgcons button{height:32px;border:1.5px solid var(--ok);border-radius:10px;background:#fff;color:var(--ok);font:inherit;font-weight:700;font-size:13px;padding:0 11px;cursor:pointer}.tgcons button.m{border-color:var(--line);color:var(--muted);font-weight:600}.tgcons button:disabled{opacity:.45;cursor:default}
 #tg-z{width:100%;min-height:54px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:16px;resize:vertical;line-height:1.4;box-sizing:border-box}#tg-msg{display:block;min-height:15px;color:var(--muted)}
-.tfbar{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;border-bottom:1px solid var(--line);background:#fff}.tfbar button{flex:none;height:32px;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-size:13px;padding:0 11px;cursor:pointer;white-space:nowrap}.tfbar button.on{background:var(--navy2);border-color:var(--navy2);color:#fff;font-weight:700}.tfbar b{font-weight:800;margin-left:5px}.tfwrap{position:sticky;top:0;z-index:5;background:#fff;box-shadow:0 1px 0 var(--line)}.tfbar{scrollbar-width:none}.tfbar::-webkit-scrollbar{display:none}.tfbar button.z{opacity:.55}body:not(.inseller) .top #b-filter,.top #b-filter[hidden]{display:none!important}body.inseller .top #b-menu{display:none!important}.top #b-filter{position:relative}.top #b-filter[aria-expanded=true]{background:#fff;color:var(--navy);border-color:#fff}.top #b-filter .fdot{position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#f59e0b;border:1.5px solid var(--navy)}.top #b-filter .fdot[hidden]{display:none}.tfsum{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 14px;border-bottom:1px solid var(--line);background:#fff;font-size:13px}.tfsum>span{margin-right:4px}.tfsum button{height:30px;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-size:12.5px;padding:0 10px;cursor:pointer}.tfsum button.on{background:var(--navy2);border-color:var(--navy2);color:#fff}
+.tfbar{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;border-bottom:1px solid var(--line);background:#fff}.tfbar button{flex:none;height:32px;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-size:13px;padding:0 11px;cursor:pointer;white-space:nowrap}.tfbar button.on{background:var(--navy2);border-color:var(--navy2);color:#fff;font-weight:700}.tfbar b{font-weight:800;margin-left:5px}.tfwrap{position:sticky;top:0;z-index:5;background:#fff;box-shadow:0 1px 0 var(--line)}.tfbar{scrollbar-width:none}.tfbar::-webkit-scrollbar{display:none}.tfbar button.z{opacity:.55}.chs .allch{flex:none;min-width:40px;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:13px;font-weight:700;color:var(--navy2);cursor:pointer}.chs .allch.sel{border-color:var(--navy2);box-shadow:0 0 0 2px var(--navy2)}@media(min-width:760px){.chs .allch{height:36px}}.chs .ch{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}body:not(.inseller) .top #b-filter,.top #b-filter[hidden]{display:none!important}body.inseller .top #b-menu{display:none!important}.top #b-filter{position:relative}.top #b-filter[aria-expanded=true]{background:#fff;color:var(--navy);border-color:#fff}.top #b-filter .fdot{position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#f59e0b;border:1.5px solid var(--navy)}.top #b-filter .fdot[hidden]{display:none}.tfsum{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 14px;border-bottom:1px solid var(--line);background:#fff;font-size:13px}.tfsum>span{margin-right:4px}.tfsum button{height:30px;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-size:12.5px;padding:0 10px;cursor:pointer}.tfsum button.on{background:var(--navy2);border-color:var(--navy2);color:#fff}
 .bub .au{display:block;font-size:11.5px;font-weight:600;margin-bottom:3px;opacity:.85}
 .bub.out.ai{background:#EFE8FB;color:#2B1A55;border:1px solid #D8C9F5}
 .bub .chk{display:block;margin-top:4px;font-size:11.5px;font-weight:600;color:var(--ok)}.bub .chk.ai{color:#6D3FC0}.bub .chk.wait{color:var(--warn)}
@@ -1001,7 +1001,7 @@ function unread_of(c){
 }
 function unread_by(){ var r = {}, t = 0; if (MODE !== 'user') return {by:r,total:0}; (CHATS||[]).forEach(function(c){ var n = unread_of(c); if (!n) return; var k = c.kanal; r[k] = (r[k]||0) + n; t += n; }); return {by:r,total:t}; }
 function render_channels(){
-  var U = unread_by(), h = '';
+  var U = unread_by(), h = MODE === 'user' ? '<button type="button" class="allch' + (!CHF ? ' sel' : '') + '" data-allch="1">' + esc(T('Все')) + '</button>' : '';
   CHANNELS.forEach(function(c){
     var on = MODE === 'user' && !isStaff() && INFO.channels[(c.id==='facebook' ? 'messenger' : c.id)] === 'on';
     var live = MODE === 'user' && c.live;
@@ -1013,8 +1013,10 @@ function render_channels(){
   var lb = $('lbar');
   if (lb) { if (MODE === 'user' && PZ_LOADED) { var L = lola_counts(); lb.hidden = false; lb.innerHTML = T('🤖 Ассистент отвечает в <b>') + L.on + '</b> ' + (L.on===1 ? T('диалоге') : T('диалогах')) + T(' · <span class="pp">⏸ на паузе <b>') + L.off + T('</b> (отвечаете вы)</span>'); } else lb.hidden = true; }
   var lm = $('lmid'); if (lm) lm.innerHTML = (lb && !lb.hidden) ? lb.innerHTML : '';
-  var tt = $('chs').querySelector('.tot'); if (tt) tt.addEventListener('click', function(){ CHF = (CHF === '*') ? null : '*'; $('work').classList.remove('open'); render_list(); });
-  $('chs').querySelectorAll('.ch.live').forEach(function(b){ b.addEventListener('click', function(){ var k=b.getAttribute('data-ch'); var kk = (k==='facebook' ? 'messenger' : k); var conn = isStaff() || INFO.channels[kk]==='on' || (CHATS||[]).some(function(c){ return c.kanal===k; }); if (conn) { CHF = (CHF === k) ? null : k; $('work').classList.remove('open'); render_list(); return; } if (k==='telegram') open_tg(); else if (k==='whatsapp') open_wa(); else if (k==='instagram') open_ig(); else if (k==='facebook' || k==='messenger') open_fb(); }); });
+  var al = $('chs').querySelector('[data-allch]'); if (al) al.addEventListener('click', function(){ CHF = null; CONN = null; $('work').classList.remove('open'); render_list(); });
+  var tt = $('chs').querySelector('.tot'); if (tt) tt.addEventListener('click', function(){ CONN = null; CHF = (CHF === '*') ? null : '*'; $('work').classList.remove('open'); render_list(); });
+  $('chs').querySelectorAll('.ch.live').forEach(function(b){ (function(){ var tm = null; function clr(){ if (tm) { clearTimeout(tm); tm = null; } } b.addEventListener('pointerdown', function(){ clr(); tm = setTimeout(function(){ tm = null; if (MODE !== 'user' || isStaff()) return; CONN = b.getAttribute('data-ch'); CONN_AT = Date.now(); render_list(); }, 3000); }); ['pointerup','pointerleave','pointercancel'].forEach(function(ev){ b.addEventListener(ev, clr); }); b.addEventListener('contextmenu', function(e){ e.preventDefault(); }); })();
+    b.addEventListener('click', function(){ if (Date.now() - CONN_AT < 1200) return; CONN = null; var k=b.getAttribute('data-ch'); var kk = (k==='facebook' ? 'messenger' : k); var conn = isStaff() || INFO.channels[kk]==='on' || (CHATS||[]).some(function(c){ return c.kanal===k; }); if (conn) { CHF = (CHF === k) ? null : k; $('work').classList.remove('open'); render_list(); return; } if (k==='telegram') open_tg(); else if (k==='whatsapp') open_wa(); else if (k==='instagram') open_ig(); else if (k==='facebook' || k==='messenger') open_fb(); }); });
 }
 function render_list(){
   var box = $('list'); render_channels();
@@ -1026,8 +1028,9 @@ function render_list(){
   if (CHF) {
     var fname = CHF === '*' ? T('Все каналы') : ((chan(CHF)||{}).name || CHF);
     CHATS.forEach(function(c){ if ((CHF==='*' || c.kanal===CHF) && unread_of(c)>0) fcnt++; });
-    fbar = '<div class="fbar"><span class="ft">' + esc(fname) + T(': ждут ответа <b>') + fcnt + T('</b></span><span class="fb"><button type="button" data-fclr>Показать все</button>') + (CHF!=='*' && MODE==='user' && !isStaff() ? T('<button type="button" data-fconn>Подключение</button>') : '') + '</span></div>';
+    fbar = '<div class="fbar"><span class="ft">' + esc(fname) + T(': ждут ответа <b>') + fcnt + '</b></span></div>';
   }
+  if (CONN && MODE === 'user' && !isStaff()) { var cn = (chan(CONN) || {}).name || CONN; fbar += '<div class="fbar"><span class="ft">' + esc(cn) + '</span><span class="fb">' + T('<button type="button" data-fconn>Подключение</button>') + '<button type="button" data-fx aria-label="×">×</button></span></div>'; }
   if (CHF === '*' && !fcnt) { box.innerHTML = fbar + T('<div class="empty">Здесь всё отвечено ✓</div>'); wire_fbar(box); return; }
   if (!CHATS.length) { box.innerHTML = '<div class="empty">' + (isStaff() ? T('Диалогов пока нет. Руководитель назначит вам клиентов, и они появятся здесь.') : T('Переписок пока нет. Подключите канал, и сообщения клиентов появятся здесь.')) + '</div>'; return; }
   var shown = 0, order = [];
@@ -1049,7 +1052,8 @@ function render_list(){
 (function(){ var b = document.getElementById('b-filter'); if (b) b.addEventListener('click', function(){ TG_FOPEN = !TG_FOPEN; if (!TG_FOPEN) TF = ''; var w = document.getElementById('work'); if (w) w.classList.remove('open'); render_list(); }); })();
 function wire_fbar(box){
   var a = box.querySelector('[data-fclr]'); if (a) a.addEventListener('click', function(){ CHF = null; render_list(); });
-  var b = box.querySelector('[data-fconn]'); if (b) b.addEventListener('click', function(){ var k = CHF; if (k==='telegram') open_tg(); else if (k==='whatsapp') open_wa(); else if (k==='instagram') open_ig(); else open_fb(); });
+  var x = box.querySelector('[data-fx]'); if (x) x.addEventListener('click', function(){ CONN = null; render_list(); });
+  var b = box.querySelector('[data-fconn]'); if (b) b.addEventListener('click', function(){ var k = CONN || CHF; CONN = null; if (k==='telegram') open_tg(); else if (k==='whatsapp') open_wa(); else if (k==='instagram') open_ig(); else open_fb(); });
 }
 function whoName(a){ return a==='ai' ? T('ИИ') : (a==='human' ? T('Руководитель') : (a||T('Оператор'))); }
 function answeredBy(msgs){ // для каждого входящего: кто ответил первым
@@ -1163,7 +1167,7 @@ function open_chat(c, quiet){ mark_seen(c);
    метки (срочно, консультация, курс, по рекомендации), число консультаций и заметка. Видны владельцу кабинета и админу «как клиент», сотрудникам нет.
    Сервер /cabinet-tags включает их по кабинету (строка otmetki в «Кабинет — функции»): где не включено, ответ on:false — блока нет.
    Ключ клиента: канал|номер (префикс l: у переписок Лолы отбрасываем). На сервере: после реквизитов от ассистента — «Ждёт оплату»; после 3 консультаций — «Повторный клиент». */
-var TG = {}, TG_ON = false, TG_LOADED = false, TG_OPEN = false, TG_LAST = 0, TG_Q = Promise.resolve(), TG_PEND = 0, TG_C = null, TG_MT = 0, TF = '', TG_FOPEN = false;
+var TG = {}, TG_ON = false, TG_LOADED = false, TG_OPEN = false, TG_LAST = 0, TG_Q = Promise.resolve(), TG_PEND = 0, TG_C = null, TG_MT = 0, TF = '', TG_FOPEN = false, CONN = null, CONN_AT = 0;
 var TG_ICO = { srochno: '🔴', konsultaciya: '🗓', kurs: '🎓', rekomendaciya: '🤝' };
 function tg_statuses(){ return [['novyj', T('🆕 Новый')], ['interes', T('💬 Интересуется')], ['zapisan', T('📅 Записан')], ['zhdet_oplatu', T('⏳ Ждёт оплату')], ['oplatil', T('✅ Оплатил')], ['byl', T('🩺 Был на консультации')], ['povtornyj', T('⭐ Повторный клиент')], ['otkaz', T('🚫 Отказался')]]; }
 function tg_labels(){ return [['srochno', T('🔴 Срочно')], ['konsultaciya', T('🗓 Консультация')], ['kurs', T('🎓 Курс')], ['rekomendaciya', T('🤝 По рекомендации')]]; }
@@ -1185,7 +1189,7 @@ function tg_filter_html(){
   var n = tg_counts(), h = '';
   var defs = tg_statuses().concat(tg_labels().map(function(m){ return ['m:' + m[0], m[1]]; }));
   defs.forEach(function(d){ var k = n[d[0]] || 0; h += '<button type="button" data-tf="' + d[0] + '" class="' + (TF === d[0] ? 'on' : '') + (k ? '' : ' z') + '">' + esc(d[1]) + '<b>' + k + '</b></button>'; });
-  var out = '<div class="tfwrap"><div class="tfbar" role="group" aria-label="' + esc(T('Клиенты по отметкам')) + '"><button type="button" data-tf=""' + (TF ? '' : ' class="on"') + '>' + esc(T('Все')) + '</button>' + h + '</div>';
+  var out = '<div class="tfwrap"><div class="tfbar" role="group" aria-label="' + esc(T('Клиенты по отметкам')) + '">' + h + '</div>';
   if (TF) {
     var by = {}, tot = 0, nm = '';
     defs.forEach(function(d){ if (d[0] === TF) nm = d[1]; });
@@ -1511,7 +1515,7 @@ function enter_mode(){
   if (MODE === 'user') { CHATS = []; INFO.paidUntil = store('ew_paid') || ''; INFO.tarif = store('ew_tarif') || ''; render_top(); render_list(); load_all(); if (!isStaff()) owner_seen(); }
   else { CHATS = DEMO; render_top(); render_list(); }
 }
-function logout(quiet){ try { gc_clear(); } catch(e){} LC_FRESH = ''; WA_AI = null; WA_AI_OWN = false; TG = {}; TG_ON = false; TG_LOADED = false; TG_LAST = 0; TF = ''; TG_C = null; TG_FOPEN = false; try { for (var i = localStorage.length - 1; i >= 0; i--) { var kk = localStorage.key(i); if (kk && kk.indexOf('ew_av_') === 0) localStorage.removeItem(kk); } } catch(e){} if (isStaff() && !quiet) { post('/staff', { action:'logout', sid: store('ew_sid') }).catch(function(){}); } store('ew_sid',null); store('ew_sname',null); ORDERED=[]; var ph = store('ew_login'); store('ew_cab',null); store('ew_paid',null); store('ew_tarif',null); if (lstore('ew_remember')==='1' && ph) lstore('ew_phone',ph); else lstore('ew_phone',null); store('ew_login',null); INFO = {channels:{},bot:'',paidUntil:'',tarif:''}; enter_mode(); }
+function logout(quiet){ try { gc_clear(); } catch(e){} LC_FRESH = ''; WA_AI = null; WA_AI_OWN = false; TG = {}; TG_ON = false; TG_LOADED = false; TG_LAST = 0; TF = ''; TG_C = null; TG_FOPEN = false; CONN = null; try { for (var i = localStorage.length - 1; i >= 0; i--) { var kk = localStorage.key(i); if (kk && kk.indexOf('ew_av_') === 0) localStorage.removeItem(kk); } } catch(e){} if (isStaff() && !quiet) { post('/staff', { action:'logout', sid: store('ew_sid') }).catch(function(){}); } store('ew_sid',null); store('ew_sname',null); ORDERED=[]; var ph = store('ew_login'); store('ew_cab',null); store('ew_paid',null); store('ew_tarif',null); if (lstore('ew_remember')==='1' && ph) lstore('ew_phone',ph); else lstore('ew_phone',null); store('ew_login',null); INFO = {channels:{},bot:'',paidUntil:'',tarif:''}; enter_mode(); }
 
 $('l-forgot').addEventListener('click', function(){ var ft = $('l-forgot-t'), open = ft.hidden; ft.hidden = !open; ft.style.display = open ? 'flex' : 'none'; $('l-forgot-m').textContent = forgot_text(); this.setAttribute('aria-expanded', open ? 'true' : 'false'); });
 $('l-forgot-go').addEventListener('click', function(){
