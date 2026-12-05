@@ -3275,7 +3275,7 @@ d.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKe
       '#sp-home .sp-hero:focus-visible{outline:3px solid #fff;outline-offset:2px}#sp-home .sp-hero.wait small{opacity:1;font-weight:700}' +
       '#sp-home .sp-grid{gap:8px!important}#sp-home .sp-tile{padding:10px 8px!important}#sp-home .sp-tile .ic{font-size:28px!important}#sp-home .sp-tile small{display:none}' +
       '#sp-home .sp-hero.pa{background:linear-gradient(135deg,#0f766e,#14b8a6);box-shadow:0 6px 18px rgba(15,118,110,.35)}#sp-home.pa-lock .sp-hero:not(.pa),#sp-home.pa-lock .sp-grid{opacity:.45}#sp-home .sp-lockmsg{margin:-6px 0 14px;font-size:13px;opacity:.85}' +
-      'body.inchat #sp-back{display:none}#sp-back{padding:6px 12px}#sp-back button{border:0;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer;padding:6px 0}';
+      'body.inchat #sp-back{display:none}#sp-back{display:none!important;padding:6px 12px} .top #sp-hback{order:0;flex:none;width:38px;height:38px;padding:0;display:grid;place-items:center;border:1.5px solid rgba(255,255,255,.55);border-radius:9px;background:rgba(255,255,255,.08);color:#fff;cursor:pointer}.top #sp-hback[hidden],body.inchat .top #sp-hback{display:none}.top #sp-hback:focus-visible{outline:3px solid #fff;outline-offset:2px}.top .brandname{margin-left:6px}body.inseller .top #b-dev{display:none!important}#sp-back button{border:0;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer;padding:6px 0}';
     document.head.appendChild(st);
     var home = document.createElement('section'); home.id = 'sp-home'; home.hidden = true; home.setAttribute('aria-label', TX('Специалисты'));
     home.innerHTML = '<h2>' + esc(TX('Ваши специалисты')) + '</h2><p>' + esc(TX('Нажмите на специалиста, чтобы открыть его работу.')) + '</p>' +
@@ -3285,6 +3285,10 @@ d.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKe
         return '<button type="button" class="sp-tile' + (x.ready ? '' : ' soon') + '" data-home="' + x.id + '"><span class="ic" aria-hidden="true">' + x.ico + '</span><b>' + esc(TX(x.name)) + '</b><small>' + esc(TX(x.ready ? x.about : 'Скоро')) + '</small></button>';
       }).join('') + '<button type="button" class="sp-tile" data-home="obj" hidden><span class="ic" aria-hidden="true">🏗️</span><b>' + esc(ui('Финансист по объектам', 'Молиячӣ аз рӯи объектҳо', 'Obyektlar boʻyicha moliyachi')) + '</b><small>' + esc(ui('Точки, заказчики, мастера', 'Нуқтаҳо, фармоишгарон, устоҳо', 'Nuqtalar, buyurtmachilar, ustalar')) + '</small></button></div>';
     app.insertBefore(home, ref);
+    var hb = document.createElement('button'); hb.type = 'button'; hb.id = 'sp-hback'; hb.hidden = true; hb.setAttribute('aria-label', ui('Назад', 'Бозгашт', 'Orqaga'));
+    hb.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+    var topbar = document.querySelector('header.top'); if (topbar) topbar.insertBefore(hb, topbar.firstChild);
+    hb.addEventListener('click', function () { HOME = true; applyHome(); });
     var back = document.createElement('div'); back.id = 'sp-back'; back.hidden = true;
     back.innerHTML = '<button type="button">← ' + esc(ui('Назад', 'Бозгашт', 'Orqaga')) + '</button>';
     app.insertBefore(back, ref);
@@ -3334,7 +3338,7 @@ d.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKe
     var asrorCab = false; try { asrorCab = String(store('ew_cab') || '') === 'kd6es8ycn5fa6gj43v7vlmw3nc0z5'; } catch (e) {}
     document.body.classList.toggle('ob-only', !!(aOn() || asrorCab));
     if (show || !(aOn() || asrorCab)) document.documentElement.classList.remove('ob-pre');
-    $s('sp-back').hidden = !(user && !HOME);
+    $s('sp-back').hidden = !(user && !HOME); var hbk = $s('sp-hback'); if (hbk) hbk.hidden = $s('sp-back').hidden; document.body.classList.toggle('inseller', !$s('sp-back').hidden);
     if (show) heroSub();
   }
 
