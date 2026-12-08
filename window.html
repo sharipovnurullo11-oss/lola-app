@@ -2805,6 +2805,7 @@ function $s(id) { return document.getElementById(id); }
   if (String(root.location.hash || '') !== '#admin') return;
   var API = 'https://n8n.nurullo-sharipov.tech/webhook/admin-api';
   var API_RENAME = API.replace(/admin-api$/, 'admin-rename');
+  var API_EXTEND = API.replace(/admin-api$/, 'admin-extend');
   var TOKEN = '', STEP = 'login', STATE = { q: '', filter: 'all', page: 1 }, CUR = null, TIMER = null;
   TOKEN = admTok();
   var d = root.document;
@@ -2893,9 +2894,10 @@ function $s(id) { return document.getElementById(id); }
         '<div class="k" style="cursor:default"><small>Сводка обновлена</small><b style="font-size:15px">' + esc(ago(k.updated)) + ' назад</b></div>';
       Array.prototype.forEach.call($('a-kpi').querySelectorAll('[data-f]'), function (e) { e.onclick = function () { STATE.filter = e.getAttribute('data-f'); $('a-f').value = STATE.filter; STATE.page = 1; loadList(); }; });
       $('a-list').innerHTML = j.items.length ? j.items.map(function (r, i) {
-        return '<div class="row" data-i="' + i + '"><span><b>' + esc(r.imya || r.telefon || 'без имени') + '</b><br><small>' + esc(r.imya ? r.telefon : 'имя не указано') + ' ' + esc(r.tarif) + ' ' + esc(r.do) + '</small> <a class="ren" data-ren="' + i + '" style="color:#5c6785;cursor:pointer;font-size:12px;text-decoration:underline">имя</a></span><span>' + dots(r) + '</span><span>' + r.m24 + '<br><small>↓' + r.in24 + ' ↑' + r.out24 + '</small></span><span>' + (r.noans ? '<b style="color:#d93a3a">' + r.noans + '</b>' : '0') + '</span><span class="hide">' + esc(ago(r.last)) + '</span><span class="h ' + esc(r.h) + '">' + esc(HN[r.h] || r.h) + '</span></div>';
+        return '<div class="row" data-i="' + i + '"><span><b>' + esc(r.imya || r.telefon || 'без имени') + '</b><br><small>' + esc(r.imya ? r.telefon : 'имя не указано') + ' ' + esc(r.tarif) + ' ' + esc(r.do) + '</small> <a class="ren" data-ren="' + i + '" style="color:#5c6785;cursor:pointer;font-size:12px;text-decoration:underline">имя</a> <a class="ext" data-ext="' + i + '" style="color:#fff;background:#1fa463;cursor:pointer;font-size:12px;padding:2px 8px;border-radius:99px;white-space:nowrap">+1 месяц</a></span><span>' + dots(r) + '</span><span>' + r.m24 + '<br><small>↓' + r.in24 + ' ↑' + r.out24 + '</small></span><span>' + (r.noans ? '<b style="color:#d93a3a">' + r.noans + '</b>' : '0') + '</span><span class="hide">' + esc(ago(r.last)) + '</span><span class="h ' + esc(r.h) + '">' + esc(HN[r.h] || r.h) + '</span></div>';
       }).join('') : '<div class="note">Ничего не найдено.</div>';
       Array.prototype.forEach.call($('a-list').querySelectorAll('[data-i]'), function (e) { e.onclick = function () { openAs(j.items[+e.getAttribute('data-i')]); }; });
+      Array.prototype.forEach.call($('a-list').querySelectorAll('[data-ext]'), function (e) { e.onclick = function (ev) { ev.stopPropagation(); extendCab(j.items[+e.getAttribute('data-ext')]); }; });
       Array.prototype.forEach.call($('a-list').querySelectorAll('[data-ren]'), function (e) { e.onclick = function (ev) { ev.stopPropagation(); renameCab(j.items[+e.getAttribute('data-ren')]); }; });
       $('a-pg').innerHTML = j.pages > 1 ? '<button id="a-p1"' + (j.page <= 1 ? ' disabled' : '') + '>←</button><span>' + j.page + ' / ' + j.pages + '</span><button id="a-p2"' + (j.page >= j.pages ? ' disabled' : '') + '>→</button>' : '';
       if ($('a-p1')) { $('a-p1').onclick = function () { STATE.page = j.page - 1; loadList(); }; $('a-p2').onclick = function () { STATE.page = j.page + 1; loadList(); }; }
@@ -2913,18 +2915,29 @@ function $s(id) { return document.getElementById(id); }
       var t = $('a-title'); if (t) t.textContent = r.imya || r.telefon || 'Кабинет'; else loadList();
     }).catch(function () { root.alert('Нет связи с сервером.'); });
   }
+  function extendCab(r) {
+    var who = r.imya || r.telefon || 'клиента';
+    if (!root.confirm('Продлить «' + who + '» на 1 месяц?' + (r.do ? '\nСейчас оплачено до: ' + r.do : ''))) return;
+    call({ action: 'x', token: TOKEN, kod: r.kod }, API_EXTEND).then(function (x) {
+      if (x.s === 401) { save(''); showLogin(ERR.auth); return; }
+      if (!x.j || !x.j.ok) { root.alert(x.j && x.j.error === 'nokab' ? 'Кабинет не найден.' : errText(x)); return; }
+      r.do = x.j.do; if (x.j.tarif) r.tarif = x.j.tarif; if (r.h === 'expired') r.h = 'ok';
+      root.alert('Продлено до ' + x.j.do + '.');
+      if (CUR) openCab(r); else loadList();
+    }).catch(function () { root.alert('Нет связи с сервером.'); });
+  }
   function openAs(r) { try { root.sessionStorage.setItem('adm_as_name', r.imya || r.telefon || ''); } catch (e) {} root.location.hash = '#as=' + r.kod; root.location.reload(); }
   function openCab(r) {
     CUR = r; clearInterval(TIMER);
     var chs = [['wa', 'WhatsApp'], ['ig', 'Instagram'], ['tg', 'Telegram'], ['fb', 'Facebook']];
-    box.innerHTML = '<div class="bar"><button id="a-back2">← Все кабинеты</button><b id="a-title">' + esc(r.imya || r.telefon || 'Кабинет') + '</b><button id="a-as" class="pri">Открыть как у клиента</button><button id="a-ren">Имя</button><button id="a-out">Выйти</button></div>' +
+    box.innerHTML = '<div class="bar"><button id="a-back2">← Все кабинеты</button><b id="a-title">' + esc(r.imya || r.telefon || 'Кабинет') + '</b><button id="a-as" class="pri">Открыть как у клиента</button><button id="a-ext" style="background:#1fa463;color:#fff">+1 месяц</button><button id="a-ren">Имя</button><button id="a-out">Выйти</button></div>' +
       '<div class="wrap"><div class="note">Режим просмотра: писать от имени клиента нельзя. Переписки скрыты, пока вы не нажмёте кнопку; каждое открытие пишется в журнал.</div>' +
       '<div class="cl" style="padding:12px;margin-bottom:10px"><div><b>' + esc(r.imya || 'Имя не указано') + '</b> · ' + esc(r.telefon) + '</div>' +
       '<small style="color:#5c6785">Тариф: ' + esc(r.tarif || '—') + (r.do ? ' · оплачено до ' + esc(r.do) : '') + ' · состояние: ' + esc(HN[r.h] || r.h) + '</small>' +
       '<div style="margin-top:8px">' + chs.map(function (c) { return '<span style="margin-right:14px"><span class="dot' + (r[c[0]] === 'on' ? ' on' : '') + '"></span>' + c[1] + '</span>'; }).join('') + '</div>' +
       '<small style="color:#5c6785;display:block;margin-top:6px">Сообщений за сутки: ' + r.m24 + ' (↓' + r.in24 + ' ↑' + r.out24 + '), без ответа: ' + r.noans + '</small></div>' +
       '<div id="a-ch" style="margin-bottom:10px"><button id="a-show">Показать переписки</button></div><div class="split" id="a-sp" hidden><div class="cl" id="a-cl">Загрузка…</div><div class="msgs" id="a-ms"><small>Выберите переписку</small></div></div></div>';
-    $('a-back2').onclick = showList; $('a-out').onclick = logout; $('a-ren').onclick = function () { renameCab(r); };
+    $('a-back2').onclick = showList; $('a-out').onclick = logout; $('a-ren').onclick = function () { renameCab(r); }; $('a-ext').onclick = function () { extendCab(r); };
     $('a-as').onclick = function () { try { root.sessionStorage.setItem('adm_as_name', r.imya || r.telefon || ''); } catch (e) {} root.location.hash = '#as=' + r.kod; root.location.reload(); };
     $('a-show').onclick = function () { $('a-show').disabled = true; $('a-sp').hidden = false; loadChats(r); };
   }
