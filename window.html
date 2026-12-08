@@ -806,7 +806,9 @@ document.getElementById('banks').innerHTML = BANKS.map(function(b){
 }).join('');
 
 var $ = function(id){ return document.getElementById(id); };
-function lstore(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v);}catch(e){} return null; }
+/* 08.12.2026: память браузера (5 МБ) забивалась аватарками чатов, и настройки («у кабинета есть магазин/аптека») молча не сохранялись. Если места нет — стираем кэш аватарок и пишем ещё раз. */
+function lsFree(){ try { for (var i = localStorage.length - 1; i >= 0; i--) { var kk = localStorage.key(i); if (kk && (kk.indexOf('ew_av_') === 0 || kk.indexOf('ew_av0_') === 0)) localStorage.removeItem(kk); } } catch(e){} }
+function lstore(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else { try { localStorage.setItem(k,v); } catch(q){ lsFree(); localStorage.setItem(k,v); } } }catch(e){} return null; }
 /* Режим админа «как клиент»: #as=<код кабинета>, только при открытой админ-сессии. Ничего не пишет в хранилище браузера. */
 var AS_KOD = '', AS_TMP = {};
 /* Вход в админку: до закрытия вкладки (sessionStorage) или, если отмечено «Запомнить это устройство», на 30 дней (localStorage). */
@@ -1118,7 +1120,7 @@ function av_pump(){
       AVRUN++;
       var p = k.split(':');
       fetch(API + '/avatar?kanal=' + p[0] + '&id=' + p[1] + '&code=' + encodeURIComponent(store('ew_cab')||'')).then(function(r){ return r.json(); }).then(function(j){
-        if (j && j.ok && j.b64) { var m = /^image\//.test(j.mime||'') ? j.mime : 'image/jpeg'; AV[k] = 'data:' + m + ';base64,' + j.b64; try { localStorage.setItem('ew_av_' + k, AV[k]); } catch(e){} } else { AV[k] = 0; try { localStorage.setItem('ew_av0_' + k, String(Date.now())); } catch(e){} }
+        if (j && j.ok && j.b64) { var m = /^image\//.test(j.mime||'') ? j.mime : 'image/jpeg'; AV[k] = 'data:' + m + ';base64,' + j.b64; try { if (AV[k].length < 40000) localStorage.setItem('ew_av_' + k, AV[k]); } catch(e){} } else { AV[k] = 0; try { localStorage.setItem('ew_av0_' + k, String(Date.now())); } catch(e){} }
       }).catch(function(){ delete AVREQ[k]; }).then(function(){ AVRUN--; av_fill(); av_pump(); });
     })(AVQ.shift());
   }
