@@ -1461,7 +1461,7 @@ $('f-send').addEventListener('submit', function(ev){
   var sreq = isStaff() ? post('/staff', { action:'send', sid: store('ew_sid')||'', kanal: CUR.kanal, contact: CUR.id, text: t }) : post(CUR.kanal==='whatsapp' ? '/cabinet-wa-send' : (CUR.kanal==='instagram' ? '/cabinet-ig-send' : ((CUR.kanal==='messenger' || CUR.kanal==='facebook') ? '/cabinet-fb-send' : (/^l:/.test(String(CUR.id)) ? '/tgb-send' : '/cabinet-send'))), { code: store('ew_cab')||'', contact: CUR.id, text: t, kanal: CUR.kanal });
   sreq.then(function(x){
     SENDING = false;
-    if (x.s===200 && x.j && x.j.ok) { CUR.messages.push({d:'out',a:'human',t:t,v:new Date().toISOString()}); CUR.last=t; open_chat(CUR); }
+    if (x.s===200 && x.j && x.j.ok) { CUR.messages.push({d:'out',a:'human',t:t,v:new Date().toISOString(),loc:1}); CUR.last=t; open_chat(CUR); }
     else { $('c-text').value = t; send_fail(x && x.j && x.j.reason); }
   }).catch(function(){ SENDING = false; $('c-text').value = t; send_fail(); });
 });
@@ -1543,7 +1543,7 @@ function lc_delta(rows, jr){
     }
     if (!Array.isArray(c.messages)) c.messages = [];
     if (has(c, r.d, r.v, r.t)) continue;
-    if (r.d === 'out') for (var q = c.messages.length - 1; q >= 0; q--) { var o = c.messages[q]; if (o.j && o.d === 'out' && trm(o.t) === trm(r.t)) { c.messages.splice(q, 1); break; } } /* этот ответ уже пришёл из журнала Ассистента: оставляем одну запись */
+    if (r.d === 'out') for (var q = c.messages.length - 1; q >= 0; q--) { var o = c.messages[q]; if ((o.j || o.loc) && o.d === 'out' && trm(o.t) === trm(r.t)) { c.messages.splice(q, 1); break; } } /* этот ответ уже на экране (из журнала Ассистента или временная копия после отправки): оставляем одну запись */
     if (r.n) { c.imya = r.n; nm(r.c, r.n); }
     c.messages.push({ d: r.d, a: r.a, t: r.t, v: r.v }); tch(c);
   }
