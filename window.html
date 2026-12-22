@@ -350,7 +350,7 @@ input[type=file]{width:100%;border:1px solid var(--line);border-radius:12px;padd
 .gs svg{width:100%;height:auto;display:block;border-radius:10px;background:rgba(128,128,128,.10)}
 .gs small{font-size:13px;line-height:1.4;opacity:.85}
 .gnote{font-size:13.5px;line-height:1.45;border-radius:12px;padding:10px 12px;background:rgba(245,166,35,.14)}
-body.inchat .bub.in,.bub.in,.bub.out{user-select:none;-webkit-user-select:none}
+body.inchat .bub.in,.bub.in,.bub.out{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
 #m-kb .dbody,#m-sup .dbody,#m-dev .dbody{padding-top:0;height:100%;max-height:none!important}#m-kb,#m-sup,#m-dev{height:min(680px,calc(100svh - 24px));overscroll-behavior:contain}#m-kb .dbody>.x,#m-sup .dbody>.x,#m-dev .dbody>.x{display:none!important}#m-kb .dbody>h2,#m-sup .dbody>h2,#m-dev .dbody>h2{position:sticky;top:0;z-index:2;background:#fff;margin:0 -20px;padding:18px 20px 14px!important;border-bottom:1px solid rgba(0,0,0,.12);box-shadow:0 2px 6px rgba(0,0,0,.05)}#m-kb .dbody,#m-sup .dbody,#m-dev .dbody{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 @media (max-width:520px){#m-kb .dbody,#m-sup .dbody,#m-dev .dbody{padding-top:0}}
 .top .brand{margin-right:0}.top .brandname{order:1;margin-right:auto;font-family:'Unbounded',sans-serif;font-weight:600;font-size:14px;letter-spacing:-.01em;white-space:nowrap;color:#fff}.top .brandname[hidden]{display:none}@media(min-width:521px){.top .brandname[hidden]{display:inline}}
@@ -1110,11 +1110,19 @@ function tk_html(c, x){ if (!tk_ok(c) || MODE !== 'user') return ''; var s = TK_
 function tk_paint(){ try { var c = CUR; if (!tk_ok(c)) return; var m = c.messages || [], b = $('msgs'); if (!b) return; Array.prototype.forEach.call(b.querySelectorAll('.bub.out'), function(el){ var x = m[Number(el.getAttribute('data-i'))]; if (!x) return; var sm = el.querySelector('small'); if (!sm) return; var old = sm.querySelector('.tk'); var h = tk_html(c, x); if (!h) return; var tmp = document.createElement('span'); tmp.innerHTML = h; var n = tmp.firstChild; if (old) { if (old.className === n.className) return; old.replaceWith(n); } else sm.appendChild(n); }); } catch (e) {} }
 function tk_load(force){ var n = Date.now(); if (MODE !== 'user' || isStaff() || !CUR || !tk_ok(CUR)) return; if (!force && n - TK_T < 15000) return; TK_T = n; post('/cabinet-chats-status', { code: store('ew_cab') || '' }).then(function(x){ var r = x && x.j; if (!r || !r.ok || !Array.isArray(r.s)) return; r.s.forEach(function(o){ TK_ST[o.k + ':' + String(o.c) + '|' + o.v] = o.s; }); tk_paint(); }).catch(function(){}); }
 setInterval(function(){ try { if (document.visibilityState !== 'hidden' && CUR && lc_vis()) tk_load(false); } catch (e) {} }, 15000);
+/* 22.12.2026: номер телефона в сообщении — ссылка: нажали и открылся WhatsApp с этим номером (оттуда звонок) */
+function ph_link(h){
+  return String(h).replace(/\+?\d[\d\s().\-]{7,18}\d/g, function(m){
+    var d = m.replace(/\D/g, ''); if (d.length < 9 || d.length > 15) return m;
+    if (d.length === 9 && d.charAt(0) === '9') d = '992' + d; else if (d.length === 10 && d.charAt(0) === '0') d = '992' + d.slice(1);
+    return '<a class="ph" href="https://wa.me/' + d + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;font-weight:600">' + m + '</a>';
+  });
+}
 function msgs_html(c){ try { tk_load(false); } catch (e) {} return (c.more && MODE === 'user' ? '<button type="button" class="moreh">' + T('Показать ранние сообщения') + '</button>' : '') + msgs_html0(c); }
 function msgs_html0(c){
   var m = c.messages||[], ans = answeredBy(m);
   return m.map(function(x,i){
-    var t = esc(MODE==='user' ? when_txt(x.v) : x.v), body = esc(x.t); var mh = media_html(x.t); if (mh) body = mh;
+    var t = esc(MODE==='user' ? when_txt(x.v) : x.v), body = esc(x.t); var mh = media_html(x.t); if (mh) body = mh; else if (MODE === 'user') body = ph_link(body);
     if (x.d === 'in') {
       var r = ans[i];
       var chk = r === undefined ? T('<span class="chk wait">ждёт ответа</span>') : '<span class="chk' + (r==='ai' ? ' ai' : '') + T('">✓ ответил: ').replace('✓', '✓✓') + esc(whoName(r)) + '</span>';
@@ -1422,7 +1430,7 @@ $('qr-btn').addEventListener('click', function(){ var p = $('qr-panel'); if (p.h
   function hide(){ if (chip) { chip.remove(); chip = null; } clearTimeout(tmr); }
   $('msgs').addEventListener('click', function(e){
     if (MODE !== 'user' || !CUR || !QR.on) return;
-    if (e.target.closest && e.target.closest('.vm,.vplay,.moreh,button')) return;
+    if (e.target.closest && e.target.closest('.vm,.vplay,.moreh,button,a')) return;
     var b = e.target.closest && e.target.closest('.bub.in,.bub.out'); if (!b) { hide(); return; }
     var m = (CUR.messages || [])[+b.getAttribute('data-i')]; if (!m || !m.t) { hide(); return; }
     if (chip && chip._b === b) { hide(); return; }
@@ -1733,7 +1741,7 @@ $('m-kbbtn').addEventListener('click', function(){ $('m-menu').close(); open_kb(
   $('msgs').addEventListener('click', function(e){
     var mb = e.target.closest && e.target.closest('.moreh'); if (mb) { e.stopPropagation(); more_load(); return; }
     var vb = e.target.closest && e.target.closest('.vplay'); if (vb) { e.stopPropagation(); vplay(vb); return; }
-    if (e.target.closest && e.target.closest('.vm')) return;
+    if (e.target.closest && e.target.closest('.vm,a.ph')) return;
     if (MODE !== 'user' || !CUR) return;
     var b = e.target.closest && e.target.closest('.bub.in,.bub.out'); if (!b) { lb = null; return; }
     var now = Date.now();
