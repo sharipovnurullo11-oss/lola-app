@@ -1377,6 +1377,9 @@ function qr_load(){
     $('qr-btn').hidden = !QR.on; if (!QR.on) $('qr-panel').hidden = true;
   }).catch(function(){});
 }
+/* 22.12.2026: чаще используемые шаблоны — выше всех (c — сколько раз выбирали) */
+function QR_ORD(){ var o = QR.items.map(function(_, i){ return i; }); o.sort(function(a, b){ return ((QR.items[b].c || 0) - (QR.items[a].c || 0)) || (a - b); }); return o; }
+function qr_bump(it){ it.c = (it.c || 0) + 1; post('/cabinet-quick', { code: store('ew_cab') || '', sid: store('ew_sid') || '', op: 'save', items: QR.items }).catch(function(){}); }
 function qr_put(txt){
   var inp = $('c-text'), cur = inp.value;
   inp.value = cur && cur.trim() ? cur.replace(/\s+$/,'') + ' ' + txt : txt;
@@ -1411,7 +1414,7 @@ function qr_draw(){
   }
   h = '<div class="qr-top"><button type="button" id="qr-ed">' + esc(QR.mode ? T('Готово') : T('Изменить')) + '</button>' + (QR.mode ? '<button type="button" id="qr-add">+ ' + esc(T('Добавить')) + '</button>' : '') + '<button type="button" id="qr-cl">&times;</button></div>';
   if (QR.msg) h += '<div class="qr-msg">' + esc(QR.msg) + '</div>';
-  QR.items.forEach(function(it, i){
+  QR_ORD().forEach(function(i){ var it = QR.items[i];
     h += '<div class="qr-row"><span class="qr-n">' + esc(it.n) + '</span>';
     if (QR.mode) h += '<button type="button" data-e="' + i + '">' + esc(T('Изменить')) + '</button><button type="button" data-d="' + i + '">&times;</button>';
     else { if (it.r) h += '<button type="button" class="qr-go" data-l="r" data-i="' + i + '">RU</button>'; if (it.t) h += '<button type="button" class="qr-go" data-l="t" data-i="' + i + '">ТҶ</button>'; }
@@ -1422,7 +1425,7 @@ function qr_draw(){
   $('qr-cl').onclick = function(){ p.hidden = true; };
   $('qr-ed').onclick = function(){ QR.mode = !QR.mode; qr_draw(); };
   var ad = $('qr-add'); if (ad) ad.onclick = function(){ if (QR.items.length >= 40) { QR.msg = T('Слишком много шаблонов'); qr_draw(); return; } QR.edit = QR.items.length; qr_draw(); };
-  Array.prototype.forEach.call(p.querySelectorAll('button[data-l]'), function(b){ b.onclick = function(){ var it = QR.items[+b.getAttribute('data-i')]; if (it) qr_put(it[b.getAttribute('data-l')]); }; });
+  Array.prototype.forEach.call(p.querySelectorAll('button[data-l]'), function(b){ b.onclick = function(){ var it = QR.items[+b.getAttribute('data-i')]; if (it) { qr_put(it[b.getAttribute('data-l')]); qr_bump(it); } }; });
   Array.prototype.forEach.call(p.querySelectorAll('button[data-e]'), function(b){ b.onclick = function(){ QR.edit = +b.getAttribute('data-e'); qr_draw(); }; });
   Array.prototype.forEach.call(p.querySelectorAll('button[data-d]'), function(b){ b.onclick = function(){ var a = QR.items.slice(); a.splice(+b.getAttribute('data-d'), 1); qr_save(a); }; });
 }
@@ -1457,6 +1460,7 @@ $('f-send').addEventListener('submit', function(ev){
   if (!t || !CUR) return;
   if (MODE !== 'user') return;
   if (SENDING) return;
+  try { $('qr-panel').hidden = true; } catch (e) {}
   SENDING = true; $('c-text').value = '';
   var sreq = isStaff() ? post('/staff', { action:'send', sid: store('ew_sid')||'', kanal: CUR.kanal, contact: CUR.id, text: t }) : post(CUR.kanal==='whatsapp' ? '/cabinet-wa-send' : (CUR.kanal==='instagram' ? '/cabinet-ig-send' : ((CUR.kanal==='messenger' || CUR.kanal==='facebook') ? '/cabinet-fb-send' : (/^l:/.test(String(CUR.id)) ? '/tgb-send' : '/cabinet-send'))), { code: store('ew_cab')||'', contact: CUR.id, text: t, kanal: CUR.kanal });
   sreq.then(function(x){
