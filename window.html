@@ -1487,7 +1487,13 @@ function lc_base_key(w){ var h = 0; for (var i = 0; i < w.length; i++) h = (h * 
 function lc_base_get(w){ if (LC_BASEW === w) return LC_BASE; LC_BASEW = w; LC_BASE = null; try { var v = JSON.parse(localStorage.getItem(lc_base_key(w)) || 'null'); if (v && typeof v.m === 'number' && typeof v.j === 'number') LC_BASE = v; } catch(e){} return LC_BASE; }
 function lc_base_set(w, b){ LC_BASEW = w; LC_BASE = b; try { localStorage.setItem(lc_base_key(w), JSON.stringify(b)); } catch(e){} }
 /* Копия списка переписок на телефоне: последние 30 сообщений каждого чата, сохраняем не чаще раза в минуту */
-function lc_keep(){ var n = Date.now(); if (n - LC_SAVED < 60000) return; LC_SAVED = n; try { gc_set('chats', { ordered: ORDERED || [], chats: CHATS.map(function(c){ var o = {}; for (var k in c) o[k] = c[k]; if (Array.isArray(c.messages) && c.messages.length > 30) o.messages = c.messages.slice(-30); return o; }) }); } catch(e){} }
+function lc_keep(){ var n = Date.now(); if (n - LC_SAVED < 60000) return; LC_SAVED = n; try {
+  /* 22.12.2026: раньше копия не сохранялась, если была больше 800 КБ (много переписок) — телефон показывал старую копию от 3 декабря. Теперь сами ужимаем: сначала меньше сообщений в каждой переписке, потом меньше переписок */
+  var cut = function(k, m){ return CHATS.slice(0, m).map(function(c){ var o = {}; for (var x in c) o[x] = c[x]; if (Array.isArray(c.messages) && c.messages.length > k) o.messages = c.messages.slice(-k); return o; }); };
+  var plan = [[30, 100000], [12, 100000], [5, 100000], [3, 150], [2, 80]], out = null;
+  for (var q = 0; q < plan.length; q++) { var cand = { ordered: ORDERED || [], chats: cut(plan[q][0], plan[q][1]) }; if (JSON.stringify(cand).length < 700000) { out = cand; break; } }
+  if (out) gc_set('chats', out);
+} catch(e){} }
 function lc_who(){ try { return String(store('ew_sid') || store('ew_cab') || ''); } catch(e){ return ''; } }
 var LC_HIST = {};
 /* 12.11.2026: в списке сервер отдаёт по 100 последних сообщений на переписку; ранние подгружаем по кнопке только для открытой переписки */
