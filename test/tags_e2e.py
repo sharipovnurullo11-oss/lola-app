@@ -5,8 +5,8 @@ import json, os, subprocess, time
 from playwright.sync_api import sync_playwright
 srv = subprocess.Popen(['python3', '-m', 'http.server', '8134'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 CAB = 'kcabinettagstest0000000000000'
-ST = ['novyj', 'interes', 'zapisan', 'zhdet_oplatu', 'oplatil', 'byl', 'povtornyj', 'otkaz']
-MT = ['srochno', 'konsultaciya', 'kurs', 'rekomendaciya', 'bez_deneg', 'malo_deneg']
+ST = ['novyj', 'interes', 'zapisan', 'zhdet_oplatu', 'oplatil', 'byl', 'povtornyj', 'otkaz', 'srochno', 'rekomendaciya', 'bez_deneg', 'malo_deneg']
+MT = ['konsultaciya', 'kurs']
 NOW = time.strftime('%Y-%m-%dT%H:%M:%S+00:00', time.gmtime())
 CHATS = [
     {'id': '1111111111111111', 'kanal': 'instagram', 'imya': 'Алия', 'last': 'Салом', 'time': NOW, 'messages': [{'d': 'in', 'a': 'client', 't': 'Салом', 'v': NOW}, {'d': 'out', 'a': 'ai', 't': 'Салом, Алия', 'v': NOW}]},
