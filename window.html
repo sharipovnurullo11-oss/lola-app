@@ -1975,8 +1975,11 @@ function wa_connect(number, fresh){
     else if (j.state === 'wait' && !WANUM) { $('wa-wait').textContent = T('Готовим QR-код…'); }
   }).catch(function(){ showErr('wa-err', T('Нет связи с сервером.')); });
 }
+/* 2027: не даём опросу копить очередь — новый запрос, пока старый не ответил, не отправляем */
+var WA_BUSY = false;
 function wa_check(){
-  post('/cabinet-wa-status', { code: store('ew_cab') || '' }).then(function(x){ if (x.j && x.j.state === 'open') wa_done(x.j.number || ''); }).catch(function(){});
+  if (WA_BUSY) return; WA_BUSY = true;
+  post('/cabinet-wa-status', { code: store('ew_cab') || '' }).then(function(x){ if (x.j && x.j.state === 'open') wa_done(x.j.number || ''); }).catch(function(){}).then(function(){ WA_BUSY = false; });
 }
 function wa_reset_form(){
   $('wa-qr').hidden = true; $('wa-qr').removeAttribute('src'); $('wa-qrbox').hidden = true;
@@ -2187,13 +2190,15 @@ var SDAYS = 1, SDATA = null, TEAM_SCOPE = '';
 function fmtMin(m){ var h = Math.floor(m/60), mm = m%60; return (h ? h + T(' ч ') : '') + mm + T(' мин'); }
 function fmtT(v){ if (!v) return '—'; var d = new Date(v); if (isNaN(d)) return '—'; var t = hm(v); return SDAYS > 1 ? ('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+' '+t : t; }
 function chIcons(list){ return (list||[]).map(function(id){ var c = chan(id); return c ? '<span class="chi" title="' + esc(c.name) + '">' + c.svg + '</span>' : ''; }).join('') || '—'; }
+var STAFF_BUSY = false;
 function load_staff(warm){
+  STAFF_BUSY = true;
   var fresh = false, d0 = SDAYS;
   if (warm && !SDATA) gc_get('staff:' + d0, function(j){ if (!fresh && !SDATA && SDAYS === d0 && $('m-staff').open) { SDATA = j; render_staff(); render_devs(j.devices); } });
   post('/staff', { action:'staff_list', code: store('ew_cab')||'', days: d0 }).then(function(x){
     fresh = true;
     if (x.j && x.j.ok) { gc_set('staff:' + d0, x.j); if (SDAYS !== d0) return; SDATA = x.j; var sv = Date.parse(x.j.now); SOFF = isNaN(sv) ? 0 : sv - Date.now(); render_staff(); render_devs(x.j.devices); }
-  }).catch(function(){ fresh = true; });
+  }).catch(function(){ fresh = true; }).then(function(){ STAFF_BUSY = false; });
 }
 var SOFF = 0;
 function snow(){ return Date.now() + SOFF; }
@@ -2287,7 +2292,7 @@ $('f-staff').addEventListener('submit', function(ev){
     else showErr('s-err', (x.j && x.j.error) || T('Не удалось добавить.'));
   }).catch(function(){ showErr('s-err',T('Нет связи с сервером.')); }).then(function(){ btn.disabled = false; });
 });
-setInterval(function(){ if ($('m-staff').open && !document.hidden) load_staff(); }, 15000);
+setInterval(function(){ if ($('m-staff').open && !document.hidden && !STAFF_BUSY) load_staff(); }, 15000);
 setInterval(function(){ if ($('m-staff').open && !document.hidden && SDATA) render_staff(); }, 30000);
 
 /* живое обновление: каждые 6 секунд и сразу при возвращении в приложение (телефон усыпляет таймеры в фоне) */
